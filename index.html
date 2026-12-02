@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Menu Explorer — Country Menu Availability</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#DA291C',
+              redDark: '#B81D13',
+              gold: '#FFBC0D',
+              goldLight: '#FFF6DB',
+              cream: '#FAF8F5',
+              ink: '#1E1E1E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E1E1E;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(30, 30, 30, 0.14);
+    }
+
+    .modal-panel {
+      animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes scaleUp {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-gold selection:text-brand-ink">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header Bar -->
+  <header class="bg-brand-red text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Mark, Title & Subtitle -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#FFC72C] flex items-center justify-center shadow-inner shrink-0" aria-hidden="true">
+          <svg class="w-7 h-7 text-brand-red" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 23.5C5.5 12.2 8.8 6 11.4 6C14 6 16 12.2 16 20C16 12.2 18 6 20.6 6C23.2 6 26.5 12.2 26.5 23.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="26.5" r="2.1" fill="#111827"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight leading-none truncate">
+              Global Menu Explorer
+            </h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider bg-brand-gold text-brand-ink px-2 py-0.5 rounded-full shrink-0">
+              15 Countries
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-red-100 mt-0.5 truncate">
+            Explore what's on the menu in any country worldwide
+          </p>
+        </div>
+      </div>
+
+      <!-- Inline Control Row: Currency Switcher Side-by-Side with Compare 2 Countries -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div
+          class="inline-flex items-center bg-red-900/80 p-1 rounded-xl border border-red-400/30"
+          role="group"
+          aria-label="Currency switcher"
+        >
+          <button
+            id="currency-usd-btn"
+            type="button"
+            aria-pressed="true"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-brand-ink shadow-xs"
+          >
+            USD ($)
+          </button>
+          <button
+            id="currency-eur-btn"
+            type="button"
+            aria-pressed="false"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-red-100 hover:text-white"
+          >
+            EUR (€)
+          </button>
+        </div>
+
+        <button
+          id="toggle-compare-btn"
+          type="button"
+          aria-pressed="false"
+          class="inline-flex items-center gap-2 bg-red-800/75 hover:bg-red-800 text-white text-xs font-semibold px-3 py-2.5 rounded-xl border border-red-400/30 transition cursor-pointer whitespace-nowrap"
+        >
+          <span id="compare-toggle-dot" class="w-2 h-2 rounded-full bg-red-300 transition"></span>
+          <span>Compare 2 countries</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+
+    <!-- Horizontal Country Pill Bar + Secondary Comparison Bar + Summary Banner -->
+    <section class="space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200/80 px-3 py-2.5 shadow-2xs">
+        <div class="flex items-center gap-2">
+          <button
+            id="country-prev-btn"
+            type="button"
+            aria-label="Previous country"
+            class="shrink-0 w-9 h-9 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 flex items-center justify-center transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+
+          <div
+            id="country-pill-bar"
+            class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"
+            role="tablist"
+            aria-label="Select country"
+          ></div>
+
+          <button
+            id="country-next-btn"
+            type="button"
+            aria-label="Next country"
+            class="shrink-0 w-9 h-9 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 flex items-center justify-center transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+
+          <span id="exchange-rate-note" class="hidden xl:inline-block shrink-0 text-[11px] font-semibold text-stone-400 pl-1">
+            Prices in USD ($) • 1 USD = 0.92 EUR
+          </span>
+        </div>
+      </div>
+
+      <!-- Optional Secondary Comparison Selector -->
+      <div id="compare-drawer" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+            Second Country Check:
+          </span>
+          <div id="compare-pill-bar" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <button
+          id="close-compare-btn"
+          type="button"
+          class="text-xs font-bold text-amber-900 hover:text-brand-red px-2.5 py-1 rounded-lg bg-amber-100 cursor-pointer"
+        >
+          ✕ Close Compare
+        </button>
+      </div>
+
+      <!-- Selected Country Summary Banner -->
+      <div id="location-banner" class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-stone-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4"></div>
+    </section>
+
+    <!-- Quick View Tabs, Search & Category Filter Pills -->
+    <section class="space-y-3.5">
+      <div id="quick-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+        <!-- Search Bar -->
+        <div class="relative lg:w-96 shrink-0">
+          <div class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-stone-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search name, description, cheese, garlic, teriyaki..."
+            class="w-full bg-white border border-stone-200 focus:border-brand-red rounded-2xl pl-10 pr-9 py-2.5 text-sm shadow-xs outline-none transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-3 items-center text-stone-400 hover:text-stone-700 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 id="results-heading" class="font-display font-bold text-lg sm:text-xl text-brand-ink">
+          All Store Items (Full Menu)
+        </h2>
+        <p id="results-subheading" class="text-xs text-stone-500 mt-0.5">
+          Showing items for your selected country
+        </p>
+      </div>
+      <span id="results-count" class="text-xs sm:text-sm font-bold text-stone-600 bg-white px-3 py-1.5 rounded-xl border border-stone-200">
+        0 items
+      </span>
+    </div>
+
+    <!-- Product Cards Grid -->
+    <section id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-white rounded-3xl border border-stone-200 p-10 text-center max-w-lg mx-auto my-8">
+      <div class="w-16 h-16 rounded-2xl bg-brand-goldLight text-3xl flex items-center justify-center mx-auto mb-4">
+        🍟
+      </div>
+      <h3 class="font-display font-bold text-lg text-brand-ink">No matching items found</h3>
+      <p class="text-sm text-stone-500 mt-1.5">
+        Try switching to <strong>"All Store Items (Full Menu)"</strong>, clearing your search, or selecting another category.
+      </p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-5 inline-flex items-center gap-2 bg-brand-red hover:bg-brand-redDark text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+      >
+        Show All Store Items
+      </button>
+    </div>
+  </main>
+
+  <!-- Bottom Action Bar & Footer with Modify Menu Button and Disclaimer -->
+  <footer class="bg-white border-t border-stone-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <div class="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <p class="font-display font-bold text-sm sm:text-base text-brand-ink">
+            Spotted a menu change or missing item?
+          </p>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Update country availability or submit a new product directly into the active catalog.
+          </p>
+        </div>
+        <button
+          id="open-submit-modal-btn"
+          type="button"
+          class="inline-flex items-center gap-2 bg-brand-gold hover:bg-amber-300 text-brand-ink font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs border border-amber-300 transition active:scale-95 cursor-pointer shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Modify Menu</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-brand-ink">Global Menu Explorer</span>
+          <span>•</span>
+          <span>15-Country Menu Directory</span>
+        </div>
+        <p class="text-center sm:text-right">
+          Disclaimer: This website is an independent fan and informational project and is not affiliated with, endorsed by, or connected to McDonald's. Conversion rate: 1 USD = 0.92 EUR.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Item Detail & 15-Country Availability Matrix -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-40 overflow-y-auto" role="dialog" aria-modal="true">
+    <div id="detail-modal-backdrop" class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden modal-panel">
+        <div id="detail-modal-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Modify Menu (Update Country Availability or Add New Item) -->
+  <div id="submit-modal" class="hidden fixed inset-0 z-40 overflow-y-auto" role="dialog" aria-modal="true">
+    <div id="submit-modal-backdrop" class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden modal-panel">
+        <div class="bg-brand-red text-white px-6 py-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-display font-bold text-lg">Modify Menu</h3>
+            <p class="text-xs text-red-100">Update country availability or add a new item</p>
+          </div>
+          <button id="close-submit-modal-btn" type="button" class="p-2 rounded-xl hover:bg-red-800/60 text-white transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="px-6 pt-4 border-b border-stone-100 flex gap-5">
+          <button type="button" id="tab-country-avail" class="pb-3 text-sm font-bold border-b-2 border-brand-red text-brand-red cursor-pointer">
+            🌍 Update Availability
+          </button>
+          <button type="button" id="tab-new-item" class="pb-3 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-brand-ink cursor-pointer">
+            + Submit Menu Update
+          </button>
+        </div>
+
+        <!-- Update Availability Form -->
+        <form id="country-avail-form" class="p-6 space-y-4">
+          <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200 text-xs text-stone-600">
+            Updating menu for: <strong id="report-target-location" class="text-brand-ink">🇮🇹 Italy</strong>
+          </div>
+
+          <div>
+            <label for="avail-item-select" class="block text-xs font-bold text-stone-600 uppercase mb-1">Select Menu Item *</label>
+            <select id="avail-item-select" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-red outline-none"></select>
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold text-stone-600 uppercase mb-1.5">Availability Status *</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-stone-200 hover:bg-emerald-50/50 cursor-pointer text-xs font-bold">
+                <input type="radio" name="countryAvailStatus" value="available" checked class="text-emerald-600 focus:ring-emerald-600" />
+                <span>✓ Available Here</span>
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-stone-200 hover:bg-rose-50/50 cursor-pointer text-xs font-bold">
+                <input type="radio" name="countryAvailStatus" value="not_available" class="text-rose-600 focus:ring-rose-600" />
+                <span>✕ Not Available Here</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-avail-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-gold hover:bg-amber-300 text-brand-ink shadow-xs cursor-pointer">
+              Save Availability
+            </button>
+          </div>
+        </form>
+
+        <!-- Add New Item Form -->
+        <form id="new-item-form" class="hidden p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-3">
+              <label for="new-item-name" class="block text-xs font-bold text-stone-600 uppercase mb-1">Product Name *</label>
+              <input
+                type="text"
+                id="new-item-name"
+                required
+                placeholder="e.g., Fagottini al Formaggio"
+                class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-red outline-none"
+              />
+            </div>
+            <div>
+              <label for="new-item-emoji" class="block text-xs font-bold text-stone-600 uppercase mb-1">Emoji</label>
+              <input
+                type="text"
+                id="new-item-emoji"
+                maxlength="4"
+                value="🧀"
+                class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-center focus:border-brand-red outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="new-item-category" class="block text-xs font-bold text-stone-600 uppercase mb-1">Category *</label>
+              <select id="new-item-category" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-red outline-none">
+                <option value="Burgers">Burgers</option>
+                <option value="Chicken & Wraps">Chicken &amp; Wraps</option>
+                <option value="Cheese & Exclusives" selected>Cheese &amp; Exclusives</option>
+                <option value="Sides">Sides</option>
+                <option value="Sauces">Sauces</option>
+                <option value="Desserts & McCafé">Desserts &amp; McCafé</option>
+                <option value="Drinks">Drinks</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-item-price-usd" class="block text-xs font-bold text-stone-600 uppercase mb-1">Base Price (USD $)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0.10"
+                id="new-item-price-usd"
+                value="3.25"
+                class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-red outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="new-item-desc" class="block text-xs font-bold text-stone-600 uppercase mb-1">Description *</label>
+            <textarea
+              id="new-item-desc"
+              rows="2"
+              required
+              placeholder="Describe ingredients, cheese type, or regional style..."
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-brand-red outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="new-item-cheese" checked class="rounded text-brand-red focus:ring-brand-red" />
+            <label for="new-item-cheese" class="text-xs font-semibold text-stone-700 cursor-pointer">
+              Tag as Specialty item
+            </label>
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold text-stone-600 uppercase mb-2">Available in Countries *</span>
+            <div id="new-item-countries-checkboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-submit-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-red hover:bg-brand-redDark text-white shadow-xs cursor-pointer">
+              Publish Item
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const USD_TO_EUR = 0.92;
+
+    const COUNTRIES = [
+      {
+        code: 'IT',
+        name: 'Italy',
+        shortName: 'Italy',
+        flag: '🇮🇹',
+        tagline: 'Famous for DOP aged cheeses, Panzerotti, McToast & gourmet My Selection burgers',
+        signatureIngredients: ['Parmigiano Reggiano DOP', 'Asiago DOP', 'Italian Mozzarella', 'Pecorino Romano']
+      },
+      {
+        code: 'RO',
+        name: 'Romania',
+        shortName: 'Romania',
+        flag: '🇷🇴',
+        tagline: 'Home of McPuișor, Sos de Usturoi, Cartofi Dippers & Plăcintă cu Vișine',
+        signatureIngredients: ['Roasted Garlic Sauce', 'Morello Sour Cherries', 'Seasoned Dippers', 'Crispy Chicken']
+      },
+      {
+        code: 'JP',
+        name: 'Japan',
+        shortName: 'Japan',
+        flag: '🇯🇵',
+        tagline: 'Teriyaki McBurger, Ebi Filet-O, Samurai Mac & seasonal Uji Matcha treats',
+        signatureIngredients: ['Ginger-Soy Teriyaki', 'Whole Panko Shrimp', 'Kyoto Uji Matcha', 'Lemon Mayo']
+      },
+      {
+        code: 'US',
+        name: 'United States',
+        shortName: 'United States',
+        flag: '🇺🇸',
+        tagline: 'Quarter Pounder with Cheese, McRib drops, and classic American staples',
+        signatureIngredients: ['100% Fresh Beef', 'American Cheddar', 'Hickory BBQ', 'Special Sauce']
+      },
+      {
+        code: 'IN',
+        name: 'India',
+        shortName: 'India',
+        flag: '🇮🇳',
+        tagline: 'Beef- & pork-free menu featuring McAloo Tikki, Pizza McPuff & Maharaja Mac',
+        signatureIngredients: ['Garam Masala Spices', 'Herb Potato Patty', 'Spiced Mozzarella', 'Tomato Mayo']
+      },
+      {
+        code: 'FR',
+        name: 'France',
+        shortName: 'France',
+        flag: '🇫🇷',
+        tagline: 'Croque McDo with Emmental, Crispy McBacon, and French bistro melts',
+        signatureIngredients: ['French Emmental', 'Smoky Bacon Sauce', 'Toasted Brioche', 'Herb Mozzarella']
+      },
+      {
+        code: 'DE',
+        name: 'Germany',
+        shortName: 'Germany',
+        flag: '🇩🇪',
+        tagline: 'Year-round McRib, Potato Dippers, and hearty beef & chicken classics',
+        signatureIngredients: ['Year-Round McRib', 'Hickory BBQ Glaze', 'Skin-On Potato Dippers']
+      },
+      {
+        code: 'UK',
+        name: 'United Kingdom',
+        shortName: 'United Kingdom',
+        flag: '🇬🇧',
+        tagline: 'Mozzarella Cheese Dippers, Chicken Selects & British menu favorites',
+        signatureIngredients: ['Herb-Breaded Mozzarella', 'Tangy Tomato Salsa', 'Cheddar Melts']
+      },
+      {
+        code: 'CA',
+        name: 'Canada',
+        shortName: 'Canada',
+        flag: '🇨🇦',
+        tagline: 'Classic Poutine with squeaky cheese curds, Canadian bacon & maple treats',
+        signatureIngredients: ['Cheese Curds & Gravy', 'Peameal Bacon', 'Maple Glaze', 'Sharp Cheddar']
+      },
+      {
+        code: 'AU',
+        name: 'Australia',
+        shortName: 'Australia',
+        flag: '🇦🇺',
+        tagline: 'Aussie beef burgers with beetroot, bacon & classic southern hemisphere favorites',
+        signatureIngredients: ['Pickled Beetroot', 'Aussie Beef', 'Barbecue Sauce', 'Golden Crumb']
+      },
+      {
+        code: 'KR',
+        name: 'South Korea',
+        shortName: 'South Korea',
+        flag: '🇰🇷',
+        tagline: 'Bulgogi Burger, crispy seasoned chicken & sweet-savory glaze favorites',
+        signatureIngredients: ['Sweet Soy Bulgogi', 'Sesame Garlic Sauce', 'Crispy Coating']
+      },
+      {
+        code: 'BR',
+        name: 'Brazil',
+        shortName: 'Brazil',
+        flag: '🇧🇷',
+        tagline: 'Cheddar McMelt with onion sauce & Brazilian menu favorites',
+        signatureIngredients: ['Creamy Cheddar Sauce', 'Caramelized Onion Dip', 'Brazilian Spices']
+      },
+      {
+        code: 'ES',
+        name: 'Spain',
+        shortName: 'Spain',
+        flag: '🇪🇸',
+        tagline: 'McExtreme burgers, cured cheese & Mediterranean touches',
+        signatureIngredients: ['Cured Cheese', 'Smoked Paprika Mayo', 'Crispy Onions']
+      },
+      {
+        code: 'MX',
+        name: 'Mexico',
+        shortName: 'Mexico',
+        flag: '🇲🇽',
+        tagline: 'McMolletes, savory bean & cheese melts, plus classic favorites',
+        signatureIngredients: ['Refried Beans & Cheese', 'Salsa Side', 'Spicy Jalapeño']
+      },
+      {
+        code: 'MA',
+        name: 'Morocco',
+        shortName: 'Morocco',
+        flag: '🇲🇦',
+        tagline: 'McArabia flatbread wraps, spiced chicken & North African menu items',
+        signatureIngredients: ['Flatbread Wrap', 'Herb & Garlic Sauce', 'Spiced Grilled Chicken']
+      }
+    ];
+
+    const CATEGORIES = [
+      'All Categories',
+      'Burgers',
+      'Chicken & Wraps',
+      'Cheese & Exclusives',
+      'Sides',
+      'Sauces',
+      'Desserts & McCafé',
+      'Drinks'
+    ];
+
+    let PRODUCTS = [
+      {
+        id: 'parmigiano-snack',
+        name: 'Snack di Parmigiano Reggiano DOP',
+        englishName: 'Aged Parmigiano Reggiano Cheese Bites',
+        category: 'Cheese & Exclusives',
+        emoji: '🧀',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: true,
+        priceUsd: 3.05,
+        description: 'Pure 24-month aged Italian Parmigiano Reggiano DOP cheese cubes—savory, granular, and distinct from fried cheese sticks.',
+        highlights: ['Parmigiano Reggiano DOP', 'High-protein snack', 'Italy cheese specialty'],
+        tags: ['DOP Cheese', 'Italy Exclusive'],
+        availableIn: ['IT']
+      },
+      {
+        id: 'panzerotti',
+        name: 'Panzerotti Pomodoro e Mozzarella',
+        englishName: 'Crispy Mozzarella & Tomato Calzone Pockets',
+        category: 'Cheese & Exclusives',
+        emoji: '🥟',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: true,
+        priceUsd: 2.85,
+        description: 'Golden-fried dough pockets filled with melted Italian mozzarella and rich tomato sauce.',
+        highlights: ['Melted mozzarella', 'Crispy pastry pocket', 'Served hot'],
+        tags: ['Melted Cheese', 'Italy Exclusive'],
+        availableIn: ['IT']
+      },
+      {
+        id: 'mctoast',
+        name: 'McToast',
+        englishName: 'Toasted Ham & Melted Cheese Bun',
+        category: 'Cheese & Exclusives',
+        emoji: '🥪',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 2.40,
+        description: 'Inverted burger buns grilled flat on the outside with melted Italian cheese and cooked ham inside.',
+        highlights: ['Toasted inverted bun', 'Melted cheese & ham', 'All-day Italian staple'],
+        tags: ['Cheese & Ham', 'Italy Exclusive'],
+        availableIn: ['IT']
+      },
+      {
+        id: 'my-selection-asiago',
+        name: 'My Selection Asiago DOP & Bacon',
+        englishName: 'Gourmet Italian Beef Burger with Asiago DOP',
+        category: 'Burgers',
+        emoji: '🍔',
+        accentBg: 'bg-red-100',
+        isCheeseSpecialty: true,
+        priceUsd: 9.15,
+        description: 'Italian beef patty topped with Asiago DOP cheese, crispy bacon, caramelized onions, and brioche bun.',
+        highlights: ['Asiago DOP cheese', 'Crispy bacon', 'Brioche bun'],
+        tags: ['DOP Cheese', 'Italy Exclusive'],
+        availableIn: ['IT']
+      },
+      {
+        id: 'crispy-mcbacon',
+        name: 'Crispy McBacon',
+        englishName: 'Double Beef, Cheddar & Smoky Bacon Burger',
+        category: 'Burgers',
+        emoji: '🥓',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: true,
+        priceUsd: 7.50,
+        description: 'Two beef patties, melted cheddar cheese, crunchy bacon, and smoky McBacon sauce.',
+        highlights: ['Smoky McBacon sauce', 'Melted cheddar', 'Crispy bacon'],
+        tags: ['Melted Cheese', 'Regional Favorite'],
+        availableIn: ['IT', 'FR']
+      },
+      {
+        id: 'cacio-pepe-mayo',
+        name: 'Salsa Cacio e Pepe',
+        englishName: 'Cheese & Black Pepper Dipping Sauce',
+        category: 'Sauces',
+        emoji: '🍶',
+        accentBg: 'bg-stone-100',
+        isCheeseSpecialty: true,
+        priceUsd: 0.65,
+        description: 'Creamy Roman-style dipping sauce with savory cheese and cracked black pepper.',
+        highlights: ['Savory cheese & pepper', 'Great with fries', 'Italy regional dip'],
+        tags: ['Cheese Sauce', 'Italy Exclusive'],
+        availableIn: ['IT']
+      },
+      {
+        id: 'baci-mcflurry',
+        name: 'McFlurry Baci Perugina',
+        englishName: 'Hazelnut Chocolate & Vanilla Soft-Serve',
+        category: 'Desserts & McCafé',
+        emoji: '🍨',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 3.90,
+        description: 'Vanilla soft-serve swirled with Italian hazelnut chocolate sauce and crunchy cocoa-hazelnut bits.',
+        highlights: ['Hazelnut chocolate', 'Crunchy bits', 'Soft-serve dessert'],
+        tags: ['Italy Exclusive', 'Dessert'],
+        availableIn: ['IT']
+      },
+      {
+        id: 'mcpuisor',
+        name: 'McPuișor',
+        englishName: 'Crispy Romanian Chicken Sandwich',
+        category: 'Chicken & Wraps',
+        emoji: '🐔',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.30,
+        description: 'Romania’s popular crispy chicken sandwich with pickles and signature herb-mustard sauce.',
+        highlights: ['Crispy chicken patty', 'Tangy pickles', 'Romanian classic'],
+        tags: ['Romania Exclusive'],
+        availableIn: ['RO']
+      },
+      {
+        id: 'sos-usturoi',
+        name: 'Sos de Usturoi',
+        englishName: 'Creamy Roasted Garlic Dipping Sauce',
+        category: 'Sauces',
+        emoji: '🧄',
+        accentBg: 'bg-stone-100',
+        isCheeseSpecialty: false,
+        priceUsd: 1.10,
+        description: 'Rich Romanian roasted garlic sauce made for Cartofi Dippers, fries, and nuggets.',
+        highlights: ['Roasted garlic flavor', 'Creamy dip', 'Romania staple'],
+        tags: ['Romania Exclusive', 'Sauce'],
+        availableIn: ['RO']
+      },
+      {
+        id: 'cartofi-dippers',
+        name: 'Cartofi Dippers',
+        englishName: 'Seasoned Scoop-Shaped Potato Wedges',
+        category: 'Sides',
+        emoji: '🥔',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.85,
+        description: 'Thick scoop-shaped potato wedges designed to hold dipping sauces like garlic or cheddar dips.',
+        highlights: ['Scoop wedge shape', 'Seasoned potato', 'Crispy exterior'],
+        tags: ['Regional Side'],
+        availableIn: ['RO', 'DE']
+      },
+      {
+        id: 'placinta-visine',
+        name: 'Plăcintă cu Vișine',
+        englishName: 'Hot Sour Cherry Turnover Pie',
+        category: 'Desserts & McCafé',
+        emoji: '🍒',
+        accentBg: 'bg-red-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.10,
+        description: 'Crispy fried turnover pastry filled with warm tart Morello sour cherries.',
+        highlights: ['Sour cherry filling', 'Crispy crust', 'Served hot'],
+        tags: ['Romania Exclusive', 'Dessert'],
+        availableIn: ['RO']
+      },
+      {
+        id: 'fresh-deluxe-ro',
+        name: 'Fresh Deluxe Sandwich',
+        englishName: 'Crispy Chicken, Cheddar, Tomato & Mayo',
+        category: 'Chicken & Wraps',
+        emoji: '🥬',
+        accentBg: 'bg-emerald-100',
+        isCheeseSpecialty: true,
+        priceUsd: 3.40,
+        description: 'Crispy chicken fillet topped with melted cheddar, fresh tomato slice, lettuce, and mayo.',
+        highlights: ['Melted cheddar', 'Fresh tomato', 'Crispy chicken'],
+        tags: ['Romania Exclusive', 'Melted Cheese'],
+        availableIn: ['RO']
+      },
+      {
+        id: 'dublu-mcpork',
+        name: 'Dublu McPork',
+        englishName: 'Double Seasoned Pork Patty Sandwich',
+        category: 'Burgers',
+        emoji: '🥩',
+        accentBg: 'bg-rose-100',
+        isCheeseSpecialty: false,
+        priceUsd: 3.20,
+        description: 'Two seasoned pork patties served with crisp lettuce, onions, and savory mustard-mayo sauce.',
+        highlights: ['Double pork patties', 'Savory sauce', 'Regional sandwich'],
+        tags: ['Regional Burger'],
+        availableIn: ['RO', 'DE']
+      },
+      {
+        id: 'mozzarella-dippers',
+        name: 'Mozzarella Cheese Dippers',
+        englishName: 'Breaded Melted Mozzarella Sticks',
+        category: 'Cheese & Exclusives',
+        emoji: '🧈',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 3.10,
+        description: 'Golden breaded mozzarella sticks served with a rich tomato salsa dipping cup.',
+        highlights: ['Melted mozzarella', 'Crispy crumb', 'Tomato dip included'],
+        tags: ['Melted Cheese', 'Regional Snack'],
+        availableIn: ['UK', 'FR']
+      },
+      {
+        id: 'croque-mcdo',
+        name: 'Croque McDo',
+        englishName: 'French Bistro Emmental & Ham Melt',
+        category: 'Cheese & Exclusives',
+        emoji: '🥐',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: true,
+        priceUsd: 3.70,
+        description: 'Toasted sandwich with melted Emmental cheese and sliced ham inspired by French bistro classics.',
+        highlights: ['Emmental cheese', 'Toasted bun', 'Savory ham'],
+        tags: ['Melted Cheese', 'France Exclusive'],
+        availableIn: ['FR']
+      },
+      {
+        id: 'mcbaguette',
+        name: 'McBaguette',
+        englishName: 'French Demi-Baguette Burger with Emmental',
+        category: 'Burgers',
+        emoji: '🥖',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: true,
+        priceUsd: 7.80,
+        description: 'Beef patties, melted Emmental cheese, Dijon-style sauce, and lettuce on a French demi-baguette.',
+        highlights: ['French baguette', 'Melted Emmental', 'Mustard sauce'],
+        tags: ['Melted Cheese', 'France Exclusive'],
+        availableIn: ['FR']
+      },
+      {
+        id: 'chicken-selects',
+        name: 'Chicken Selects (5 pc)',
+        englishName: 'Crispy Seasoned Chicken Breast Strips',
+        category: 'Chicken & Wraps',
+        emoji: '🍗',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: false,
+        priceUsd: 6.20,
+        description: 'Five seasoned whole chicken breast strips with a crunchy golden coating.',
+        highlights: ['Chicken breast strips', 'Crispy coating', 'Easy to dip'],
+        tags: ['UK & US Favorite'],
+        availableIn: ['UK', 'US']
+      },
+      {
+        id: 'teriyaki-mcburger',
+        name: 'Teriyaki McBurger',
+        englishName: 'Sweet Ginger-Soy Glazed Pork Burger',
+        category: 'Burgers',
+        emoji: '🍱',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.95,
+        description: 'Pork patty glazed in sweet-savory ginger soy teriyaki sauce with shredded lettuce and lemon mayo.',
+        highlights: ['Teriyaki glaze', 'Lemon mayo', 'Japan menu staple'],
+        tags: ['Japan Exclusive'],
+        availableIn: ['JP']
+      },
+      {
+        id: 'ebi-filet-o',
+        name: 'Ebi Filet-O',
+        englishName: 'Crispy Whole Shrimp Panko Burger',
+        category: 'Chicken & Wraps',
+        emoji: '🍤',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: false,
+        priceUsd: 3.15,
+        description: 'Crunchy panko-breaded shrimp patty with shredded cabbage and savory sauce.',
+        highlights: ['Crispy shrimp patty', 'Panko crust', 'Shredded cabbage'],
+        tags: ['Japan Exclusive', 'Seafood'],
+        availableIn: ['JP']
+      },
+      {
+        id: 'samurai-mac',
+        name: 'Samurai Mac Double Thick Beef',
+        englishName: 'Roasted Soy-Garlic Thick Beef Burger',
+        category: 'Burgers',
+        emoji: '⚔️',
+        accentBg: 'bg-red-100',
+        isCheeseSpecialty: true,
+        priceUsd: 4.10,
+        description: 'Two thick beef patties, cheddar cheese slices, onions, and savory roasted soy-garlic glaze.',
+        highlights: ['Double thick beef', 'Soy-garlic glaze', 'Cheddar slices'],
+        tags: ['Japan Exclusive', 'Melted Cheese'],
+        availableIn: ['JP']
+      },
+      {
+        id: 'matcha-mcflurry',
+        name: 'Uji Matcha Oreo McFlurry',
+        englishName: 'Green Tea & Oreo Soft-Serve',
+        category: 'Desserts & McCafé',
+        emoji: '🍵',
+        accentBg: 'bg-emerald-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.45,
+        description: 'Vanilla soft-serve swirled with matcha green tea sauce and crushed Oreo cookie pieces.',
+        highlights: ['Matcha sauce', 'Oreo pieces', 'Chilled treat'],
+        tags: ['Japan Exclusive', 'Dessert'],
+        availableIn: ['JP']
+      },
+      {
+        id: 'shaka-shaka-chicken',
+        name: 'Shaka Shaka Chicken (Cheddar)',
+        englishName: 'Shake-Bag Crispy Chicken with Cheese Powder',
+        category: 'Chicken & Wraps',
+        emoji: '🥡',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 1.65,
+        description: 'Crispy chicken fillet served with a cheddar seasoning packet to shake inside the bag.',
+        highlights: ['Cheddar seasoning', 'Shake bag', 'Crispy chicken'],
+        tags: ['Japan Exclusive', 'Cheese Seasoning'],
+        availableIn: ['JP']
+      },
+      {
+        id: 'mcaloo-tikki',
+        name: 'McAloo Tikki Burger',
+        englishName: 'Spiced Potato & Pea Herb Burger',
+        category: 'Burgers',
+        emoji: '🥔',
+        accentBg: 'bg-emerald-100',
+        isCheeseSpecialty: false,
+        priceUsd: 0.85,
+        description: 'Crisp spiced potato and pea patty with onions and tomato mayo on a toasted bun.',
+        highlights: ['Potato & pea patty', 'Warm spices', 'Tomato mayo'],
+        tags: ['India Exclusive', 'Vegetarian'],
+        availableIn: ['IN']
+      },
+      {
+        id: 'pizza-mcpuff',
+        name: 'Pizza McPuff',
+        englishName: 'Baked Spiced Veggie & Mozzarella Pocket',
+        category: 'Cheese & Exclusives',
+        emoji: '🍕',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: true,
+        priceUsd: 0.75,
+        description: 'Crispy baked pastry pocket filled with spiced tomato sauce, mixed veggies, and melted mozzarella.',
+        highlights: ['Melted mozzarella', 'Spiced veggies', 'Crispy pocket'],
+        tags: ['Melted Cheese', 'India Exclusive'],
+        availableIn: ['IN']
+      },
+      {
+        id: 'chicken-maharaja-mac',
+        name: 'Chicken Maharaja Mac',
+        englishName: 'Double Grilled Chicken & Cheese Burger',
+        category: 'Burgers',
+        emoji: '👑',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: true,
+        priceUsd: 2.90,
+        description: 'Two grilled chicken patties with cheddar cheese, jalapeños, lettuce, onions, and spicy sauce.',
+        highlights: ['Double chicken patties', 'Cheddar & jalapeños', 'Spicy sauce'],
+        tags: ['India Exclusive', 'Melted Cheese'],
+        availableIn: ['IN']
+      },
+      {
+        id: 'mcspicy-paneer',
+        name: 'McSpicy Paneer Burger',
+        englishName: 'Crispy Spiced Cottage Cheese Burger',
+        category: 'Cheese & Exclusives',
+        emoji: '🧀',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 2.45,
+        description: 'Crispy coated paneer cheese patty with tandoori-style mayo and shredded lettuce.',
+        highlights: ['Crispy paneer patty', 'Spiced coating', 'Creamy sauce'],
+        tags: ['Cheese Specialty', 'India Exclusive'],
+        availableIn: ['IN']
+      },
+      {
+        id: 'mcrib',
+        name: 'McRib',
+        englishName: 'Smoky BBQ Boneless Pork Sandwich',
+        category: 'Burgers',
+        emoji: '🍖',
+        accentBg: 'bg-red-100',
+        isCheeseSpecialty: false,
+        priceUsd: 5.49,
+        description: 'Boneless pork patty in tangy barbecue sauce with slivered onions and pickles on a roll.',
+        highlights: ['BBQ sauce', 'Onions & pickles', 'Boneless pork'],
+        tags: ['Regional Classic'],
+        availableIn: ['DE', 'US']
+      },
+      {
+        id: 'curly-fries',
+        name: 'Seasoned Curly Fries',
+        englishName: 'Crispy Spiced Spiral Potato Fries',
+        category: 'Sides',
+        emoji: '🌀',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: false,
+        priceUsd: 3.45,
+        description: 'Spiral-cut potatoes coated in savory seasoning for extra crunch and flavor.',
+        highlights: ['Spiral cut', 'Savory seasoning', 'Crispy texture'],
+        tags: ['Regional Side'],
+        availableIn: ['DE', 'FR']
+      },
+      {
+        id: 'spicy-mccrispy',
+        name: 'Spicy McCrispy',
+        englishName: 'Pepper-Seasoned Crispy Chicken Sandwich',
+        category: 'Chicken & Wraps',
+        emoji: '🌶️',
+        accentBg: 'bg-red-100',
+        isCheeseSpecialty: false,
+        priceUsd: 5.29,
+        description: 'Crispy chicken fillet with spicy pepper seasoning, crinkle-cut pickles, and potato bun.',
+        highlights: ['Spicy chicken fillet', 'Crinkle pickles', 'Potato bun'],
+        tags: ['Spicy Chicken'],
+        availableIn: ['US', 'UK', 'IN', 'JP']
+      },
+      {
+        id: 'cheesy-jalapeno-bites',
+        name: 'Cheesy Jalapeño Bites',
+        englishName: 'Crispy Cheddar & Jalapeño Cheese Snacks',
+        category: 'Cheese & Exclusives',
+        emoji: '🫑',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 3.20,
+        description: 'Bite-sized breaded snacks packed with melted cheddar cheese and diced jalapeños.',
+        highlights: ['Melted cheddar', 'Jalapeño kick', 'Crispy breading'],
+        tags: ['Melted Cheese', 'Snack'],
+        availableIn: ['DE', 'UK', 'MX']
+      },
+      {
+        id: 'canadian-poutine',
+        name: 'Classic Poutine',
+        englishName: 'Fries, Squeaky Cheese Curds & Savory Gravy',
+        category: 'Cheese & Exclusives',
+        emoji: '🫕',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: true,
+        priceUsd: 4.35,
+        description: 'Golden French fries topped with fresh cheese curds and warm savory poutine gravy.',
+        highlights: ['Cheese curds', 'Warm gravy', 'Golden fries'],
+        tags: ['Cheese Curds', 'Canada Exclusive'],
+        availableIn: ['CA']
+      },
+      {
+        id: 'aussie-beetroot-burger',
+        name: 'Aussie Beetroot & Cheddar Burger',
+        englishName: 'Beef, Cheddar, Bacon & Pickled Beetroot',
+        category: 'Burgers',
+        emoji: '🫜',
+        accentBg: 'bg-rose-100',
+        isCheeseSpecialty: true,
+        priceUsd: 6.40,
+        description: 'Beef patty layered with cheddar, crispy bacon, beetroot slice, and BBQ sauce.',
+        highlights: ['Pickled beetroot', 'Melted cheddar', 'Bacon & BBQ sauce'],
+        tags: ['Melted Cheese', 'Australia Exclusive'],
+        availableIn: ['AU']
+      },
+      {
+        id: 'bulgogi-burger',
+        name: 'Bulgogi Burger',
+        englishName: 'Sweet Soy-Glazed Patty Burger',
+        category: 'Burgers',
+        emoji: '🥩',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.80,
+        description: 'Savory bulgogi-glazed patty topped with crisp lettuce and creamy mayo on a sesame bun.',
+        highlights: ['Bulgogi glaze', 'Crisp lettuce', 'Creamy mayo'],
+        tags: ['Korea Exclusive'],
+        availableIn: ['KR']
+      },
+      {
+        id: 'cheddar-mcmelt',
+        name: 'Cheddar McMelt',
+        englishName: 'Beef Patty, Creamy Cheddar & Onion Sauce',
+        category: 'Cheese & Exclusives',
+        emoji: '🧀',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 4.15,
+        description: 'Beef patty crowned with rich melted cheddar cheese sauce and sweet-savory onion topping.',
+        highlights: ['Creamy cheddar sauce', 'Onion topping', 'Dark sesame bun'],
+        tags: ['Melted Cheese', 'Brazil Exclusive'],
+        availableIn: ['BR']
+      },
+      {
+        id: 'mcextreme-queso',
+        name: 'McExtreme Cured Cheese & Bacon',
+        englishName: 'Gourmet Burger with Cured Cheese',
+        category: 'Cheese & Exclusives',
+        emoji: '🧀',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: true,
+        priceUsd: 7.40,
+        description: 'Thick beef patty with melted cured cheese, bacon, and smoky gourmet sauce.',
+        highlights: ['Cured cheese', 'Smoky sauce', 'Crispy bacon'],
+        tags: ['Specialty', 'Spain Exclusive'],
+        availableIn: ['ES']
+      },
+      {
+        id: 'mcmolletes',
+        name: 'McMolletes',
+        englishName: 'Toasted Bread with Refried Beans & Melted Cheese',
+        category: 'Cheese & Exclusives',
+        emoji: '🫓',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: true,
+        priceUsd: 2.25,
+        description: 'Warm toasted roll spread with seasoned refried beans and melted cheese, served with salsa.',
+        highlights: ['Melted cheese', 'Refried beans', 'Salsa side'],
+        tags: ['Melted Cheese', 'Mexico Exclusive'],
+        availableIn: ['MX']
+      },
+      {
+        id: 'mcarabia-grilled-chicken',
+        name: 'McArabia Grilled Chicken',
+        englishName: 'Flatbread Wrap with Spiced Chicken & Garlic Mayo',
+        category: 'Chicken & Wraps',
+        emoji: '🥙',
+        accentBg: 'bg-emerald-100',
+        isCheeseSpecialty: false,
+        priceUsd: 4.50,
+        description: 'Soft flatbread wrapped around seasoned grilled chicken, lettuce, tomato, and herb garlic sauce.',
+        highlights: ['Soft flatbread', 'Grilled chicken', 'Garlic herb sauce'],
+        tags: ['Morocco Exclusive'],
+        availableIn: ['MA']
+      },
+      {
+        id: 'big-mac',
+        name: 'Big Mac',
+        englishName: 'Double Beef, Special Sauce & Cheddar',
+        category: 'Burgers',
+        emoji: '🍔',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 5.69,
+        description: 'Two beef patties, Special Sauce, lettuce, cheddar cheese, pickles, and onions on a sesame bun.',
+        highlights: ['Special Sauce', 'Cheddar slice', 'Three-part bun'],
+        tags: ['Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'quarter-pounder',
+        name: 'Quarter Pounder with Cheese',
+        englishName: 'Quarter-Pound Beef & Melted Cheddar',
+        category: 'Burgers',
+        emoji: '🍔',
+        accentBg: 'bg-orange-100',
+        isCheeseSpecialty: true,
+        priceUsd: 5.99,
+        description: 'Quarter-pound beef patty with two slices of melted cheddar cheese, onions, and pickles.',
+        highlights: ['Double cheddar', 'Quarter-pound beef', 'Onions & pickles'],
+        tags: ['Melted Cheese', 'Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'double-cheeseburger',
+        name: 'Double Cheeseburger',
+        englishName: 'Double Beef & Double Melted Cheddar',
+        category: 'Burgers',
+        emoji: '🍔',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: true,
+        priceUsd: 3.49,
+        description: 'Two beef patties with two slices of melted cheddar cheese, pickles, onions, ketchup, and mustard.',
+        highlights: ['Two melted cheese slices', 'Pickles & onions', 'Classic burger'],
+        tags: ['Melted Cheese', 'Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'filet-o-fish',
+        name: 'Filet-O-Fish',
+        englishName: 'Crispy White Fish & Tartar Sauce',
+        category: 'Burgers',
+        emoji: '🐟',
+        accentBg: 'bg-sky-100',
+        isCheeseSpecialty: false,
+        priceUsd: 4.59,
+        description: 'Crispy white fish fillet on a steamed bun with tartar sauce and a half-slice of cheese.',
+        highlights: ['White fish fillet', 'Tartar sauce', 'Steamed bun'],
+        tags: ['Seafood', 'Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'chicken-mcnuggets',
+        name: 'Chicken McNuggets (9 pc)',
+        englishName: 'Crispy Tempura Chicken Bites',
+        category: 'Chicken & Wraps',
+        emoji: '🍗',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 5.49,
+        description: 'Tender chicken pieces in a light crispy batter served with dipping sauces.',
+        highlights: ['Crispy batter', 'Bite-sized pieces', 'Dipping option'],
+        tags: ['Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'mcchicken',
+        name: 'McChicken',
+        englishName: 'Crispy Chicken, Lettuce & Mayo',
+        category: 'Chicken & Wraps',
+        emoji: '🥪',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: false,
+        priceUsd: 4.19,
+        description: 'Crispy chicken patty with shredded lettuce and mayonnaise on a toasted bun.',
+        highlights: ['Crispy chicken', 'Shredded lettuce', 'Creamy mayo'],
+        tags: ['Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'crispy-chicken-wrap',
+        name: 'Crispy Chicken Wrap',
+        englishName: 'Tortilla Wrap with Crispy Chicken & Greens',
+        category: 'Chicken & Wraps',
+        emoji: '🌯',
+        accentBg: 'bg-emerald-100',
+        isCheeseSpecialty: false,
+        priceUsd: 4.89,
+        description: 'Soft tortilla wrapped around crispy chicken, fresh greens, tomato, and sauce.',
+        highlights: ['Soft tortilla', 'Crispy chicken', 'Fresh greens'],
+        tags: ['Regional Wrap'],
+        availableIn: ['IT', 'RO', 'FR', 'DE', 'UK', 'CA', 'AU', 'ES', 'MA']
+      },
+      {
+        id: 'french-fries',
+        name: 'French Fries',
+        englishName: 'Crispy Golden Shoestring Fries',
+        category: 'Sides',
+        emoji: '🍟',
+        accentBg: 'bg-yellow-100',
+        isCheeseSpecialty: false,
+        priceUsd: 3.29,
+        description: 'Golden fries cooked crisp outside and tender inside with light salt.',
+        highlights: ['Golden crisp', 'Lightly salted', 'Classic side'],
+        tags: ['Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'dipping-sauces',
+        name: 'Sweet & Sour / BBQ Dipping Sauces',
+        englishName: 'Classic Dipping Sauce Tubs',
+        category: 'Sauces',
+        emoji: '🥣',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 0.55,
+        description: 'Single-serve dipping tubs for fries and chicken bites.',
+        highlights: ['Tangy & smoky dips', 'Portion tub', 'Easy add-on'],
+        tags: ['Global Staple'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'oreo-mcflurry',
+        name: 'McFlurry Oreo',
+        englishName: 'Vanilla Soft-Serve with Crushed Oreo',
+        category: 'Desserts & McCafé',
+        emoji: '🍦',
+        accentBg: 'bg-stone-100',
+        isCheeseSpecialty: false,
+        priceUsd: 3.69,
+        description: 'Vanilla soft-serve blended with crushed Oreo cookie pieces.',
+        highlights: ['Vanilla soft-serve', 'Oreo crunch', 'Frozen dessert'],
+        tags: ['Global Staple', 'Dessert'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'caramel-sundae',
+        name: 'Caramel Sundae',
+        englishName: 'Vanilla Soft-Serve with Caramel Topping',
+        category: 'Desserts & McCafé',
+        emoji: '🍨',
+        accentBg: 'bg-amber-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.59,
+        description: 'Smooth vanilla soft-serve topped with sweet caramel sauce.',
+        highlights: ['Caramel topping', 'Smooth soft-serve', 'Sweet cup'],
+        tags: ['Global Staple', 'Dessert'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      },
+      {
+        id: 'cola-iced-coffee',
+        name: 'Cola & Iced Coffee Drinks',
+        englishName: 'Chilled Soft Drinks & Iced Coffee',
+        category: 'Drinks',
+        emoji: '🥤',
+        accentBg: 'bg-red-100',
+        isCheeseSpecialty: false,
+        priceUsd: 2.39,
+        description: 'Chilled fountain soft drinks and iced coffee beverages served with ice.',
+        highlights: ['Served chilled', 'Multiple sizes', 'Meal pairing'],
+        tags: ['Global Staple', 'Drinks'],
+        availableIn: ['IT', 'RO', 'JP', 'US', 'IN', 'FR', 'DE', 'UK', 'CA', 'AU', 'KR', 'BR', 'ES', 'MX', 'MA']
+      }
+    ];
+
+    const state = {
+      countryCode: 'IT',
+      currency: 'USD',
+      quickFilter: 'all_avail',
+      selectedCategory: 'All Categories',
+      searchQuery: '',
+      compareMode: false,
+      compareCountryCode: 'RO'
+    };
+
+    function getCountry(code) {
+      return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+    }
+
+    function isRegionalExclusive(product) {
+      return product.availableIn.length <= 2;
+    }
+
+    function formatPrice(product) {
+      const usd = typeof product.priceUsd === 'number' ? product.priceUsd : 3.25;
+      if (state.currency === 'EUR') {
+        return `€${(usd * USD_TO_EUR).toFixed(2)}`;
+      }
+      return `$${usd.toFixed(2)}`;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border-l-4 border-brand-gold bg-brand-ink text-white text-sm font-semibold modal-panel';
+      toast.innerHTML = `<span>✅</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function setCurrency(currencyCode) {
+      state.currency = currencyCode === 'EUR' ? 'EUR' : 'USD';
+      const isUsd = state.currency === 'USD';
+
+      const usdBtn = document.getElementById('currency-usd-btn');
+      const eurBtn = document.getElementById('currency-eur-btn');
+      const rateNote = document.getElementById('exchange-rate-note');
+
+      if (usdBtn && eurBtn) {
+        usdBtn.setAttribute('aria-pressed', String(isUsd));
+        eurBtn.setAttribute('aria-pressed', String(!isUsd));
+
+        usdBtn.className = isUsd
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-brand-ink shadow-xs'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-red-100 hover:text-white';
+
+        eurBtn.className = !isUsd
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-brand-ink shadow-xs'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-red-100 hover:text-white';
+      }
+
+      if (rateNote) {
+        rateNote.textContent = isUsd
+          ? 'Prices in USD ($) • 1 USD = 0.92 EUR'
+          : 'Prices in EUR (€) • 1 USD = 0.92 EUR';
+      }
+
+      renderProductsGrid();
+    }
+
+    // Steps the active country selection by strictly 1 index (-1 or +1) in COUNTRIES
+    function stepCountryByOne(delta) {
+      const currentIndex = COUNTRIES.findIndex(c => c.code === state.countryCode);
+      const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+      const nextIndex = (safeIndex + delta + COUNTRIES.length) % COUNTRIES.length;
+      state.countryCode = COUNTRIES[nextIndex].code;
+
+      if (state.compareCountryCode === state.countryCode) {
+        const fallback = COUNTRIES.find(c => c.code !== state.countryCode);
+        state.compareCountryCode = fallback ? fallback.code : 'RO';
+      }
+
+      renderAll();
+
+      const activeBtn = document.querySelector(`.country-pill-btn[data-country="${state.countryCode}"]`);
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    function renderCountryPills() {
+      const pillBar = document.getElementById('country-pill-bar');
+      if (pillBar) {
+        pillBar.innerHTML = COUNTRIES.map(c => {
+          const active = c.code === state.countryCode;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${active}"
+              data-country="${c.code}"
+              class="country-pill-btn shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                active
+                  ? 'bg-brand-ink text-white shadow-xs ring-2 ring-brand-gold'
+                  : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
+              }"
+            >
+              <span class="text-base leading-none">${c.flag}</span>
+              <span>${c.shortName}</span>
+            </button>
+          `;
+        }).join('');
+
+        pillBar.querySelectorAll('.country-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.countryCode = btn.dataset.country;
+            if (state.compareCountryCode === state.countryCode) {
+              const fallback = COUNTRIES.find(c => c.code !== state.countryCode);
+              state.compareCountryCode = fallback ? fallback.code : 'RO';
+            }
+            renderAll();
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          });
+        });
+      }
+
+      const compareBar = document.getElementById('compare-pill-bar');
+      if (compareBar) {
+        compareBar.innerHTML = COUNTRIES
+          .filter(c => c.code !== state.countryCode)
+          .map(c => {
+            const active = c.code === state.compareCountryCode;
+            return `
+              <button
+                type="button"
+                data-compare-country="${c.code}"
+                class="compare-pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? 'bg-amber-900 text-white'
+                    : 'bg-white text-amber-950 border border-amber-300 hover:bg-amber-100'
+                }"
+              >
+                <span>${c.flag}</span>
+                <span>${c.shortName}</span>
+              </button>
+            `;
+          }).join('');
+
+        compareBar.querySelectorAll('.compare-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.compareCountryCode = btn.dataset.compareCountry;
+            renderCountryPills();
+            renderProductsGrid();
+          });
+        });
+      }
+    }
+
+    function renderLocationBanner() {
+      const banner = document.getElementById('location-banner');
+      if (!banner) return;
+
+      const country = getCountry(state.countryCode);
+      const availableCount = PRODUCTS.filter(p => p.availableIn.includes(country.code)).length;
+      const exclusiveCount = PRODUCTS.filter(p => p.availableIn.includes(country.code) && isRegionalExclusive(p)).length;
+      const missingCount = PRODUCTS.filter(p => !p.availableIn.includes(country.code)).length;
+
+      const ingredientBadges = (country.signatureIngredients || []).map(ing =>
+        `<span class="inline-flex items-center text-[11px] font-semibold bg-stone-100 text-stone-700 px-2.5 py-0.5 rounded-lg">${ing}</span>`
+      ).join('');
+
+      banner.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-2xl">${country.flag}</span>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-brand-ink">
+              ${country.name} Menu
+            </h2>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              ● ${availableCount} Available Here
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-500">${country.tagline}</p>
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            ${ingredientBadges}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="bg-brand-goldLight border border-amber-200 rounded-2xl px-3.5 py-2 text-center">
+            <div class="font-display font-extrabold text-base text-amber-950">${exclusiveCount}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Exclusives</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2 text-center">
+            <div class="font-display font-extrabold text-base text-emerald-900">${availableCount}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Available Here</div>
+          </div>
+          <div class="bg-stone-100 border border-stone-200 rounded-2xl px-3.5 py-2 text-center">
+            <div class="font-display font-extrabold text-base text-stone-700">${missingCount}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Not Here</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuickFilters() {
+      const container = document.getElementById('quick-filters');
+      if (!container) return;
+
+      const country = getCountry(state.countryCode);
+      const filters = [
+        { id: 'all_avail', label: 'All Store Items (Full Menu)' },
+        { id: 'exclusives', label: 'Regional Exclusives' },
+        { id: 'cheese', label: 'Specialty' },
+        { id: 'missing_here', label: 'Not Available Here' }
+      ];
+
+      container.innerHTML = filters.map(f => {
+        const active = state.quickFilter === f.id;
+        return `
+          <button
+            type="button"
+            data-qfilter="${f.id}"
+            title="${f.label} — ${country.name}"
+            class="quick-filter-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              active
+                ? 'bg-brand-red text-white shadow-xs'
+                : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
+            }"
+          >
+            ${f.label}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.quick-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quickFilter = btn.dataset.qfilter;
+          renderAll();
+        });
+      });
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button
+            type="button"
+            data-cat="${cat}"
+            class="cat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              active
+                ? 'bg-brand-ink text-white'
+                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cat-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredProducts() {
+      const country = getCountry(state.countryCode);
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return PRODUCTS.filter(item => {
+        const isAvailableHere = item.availableIn.includes(country.code);
+
+        if (state.quickFilter === 'exclusives') {
+          if (!isAvailableHere || !isRegionalExclusive(item)) return false;
+        } else if (state.quickFilter === 'cheese') {
+          if (!isAvailableHere || !item.isCheeseSpecialty) return false;
+        } else if (state.quickFilter === 'all_avail') {
+          if (!isAvailableHere) return false;
+        } else if (state.quickFilter === 'missing_here') {
+          if (isAvailableHere) return false;
+        }
+
+        if (state.selectedCategory !== 'All Categories' && item.category !== state.selectedCategory) {
+          return false;
+        }
+
+        if (q) {
+          const text = `${item.name} ${item.englishName || ''} ${item.description} ${item.category} ${(item.highlights || []).join(' ')} ${(item.tags || []).join(' ')}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderProductsGrid() {
+      const country = getCountry(state.countryCode);
+      const compareCountry = state.compareMode ? getCountry(state.compareCountryCode) : null;
+      const filtered = getFilteredProducts();
+
+      const headingEl = document.getElementById('results-heading');
+      const subheadingEl = document.getElementById('results-subheading');
+      const countEl = document.getElementById('results-count');
+      const gridEl = document.getElementById('products-grid');
+      const emptyEl = document.getElementById('empty-state');
+
+      const headingMap = {
+        all_avail: `All Store Items (Full Menu) — ${country.flag} ${country.name}`,
+        exclusives: `Regional Exclusives — ${country.flag} ${country.name}`,
+        cheese: `Specialty — ${country.flag} ${country.name}`,
+        missing_here: `Not Available Here — ${country.flag} ${country.name}`
+      };
+
+      if (headingEl) headingEl.textContent = headingMap[state.quickFilter] || `${country.name} Menu`;
+      if (subheadingEl) {
+        subheadingEl.textContent = state.quickFilter === 'missing_here'
+          ? `Items available in other countries that are not listed for ${country.name}`
+          : `Showing menu items for ${country.name} (${state.currency})`;
+      }
+      if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+
+      if (!gridEl || !emptyEl) return;
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      gridEl.innerHTML = filtered.map(item => {
+        const isAvailableHere = item.availableIn.includes(country.code);
+        const exclusive = isRegionalExclusive(item);
+
+        const statusBadge = isAvailableHere
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl">
+               ✓ Available in ${country.name}
+             </span>`
+          : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl">
+               ✕ Not available in ${country.name}
+             </span>`;
+
+        let compareBadge = '';
+        if (compareCountry) {
+          const inCompare = item.availableIn.includes(compareCountry.code);
+          compareBadge = inCompare
+            ? `<div class="mt-2 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center justify-between">
+                 <span>${compareCountry.flag} Also in ${compareCountry.name}</span>
+                 <span>✓</span>
+               </div>`
+            : `<div class="mt-2 text-[11px] font-bold text-stone-500 bg-stone-100 border border-stone-200 px-2.5 py-1 rounded-lg flex items-center justify-between">
+                 <span>${compareCountry.flag} Missing in ${compareCountry.name}</span>
+                 <span>✕</span>
+               </div>`;
+        }
+
+        const tagsHTML = (item.tags || []).map(tag => {
+          const highlight = tag.toLowerCase().includes('exclusive') || tag.toLowerCase().includes('cheese') || tag.toLowerCase().includes('specialty');
+          return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
+            highlight ? 'bg-brand-goldLight text-amber-900 border border-amber-200' : 'bg-stone-100 text-stone-600'
+          }">${tag}</span>`;
+        }).join('');
+
+        return `
+          <article
+            data-product-id="${item.id}"
+            class="product-card bg-white rounded-3xl border ${
+              exclusive && isAvailableHere ? 'border-amber-300' : 'border-stone-200/90'
+            } p-5 flex flex-col justify-between card-hover cursor-pointer group"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3.5">
+                <div class="w-12 h-12 rounded-2xl ${item.accentBg || 'bg-amber-100'} flex items-center justify-center text-2xl group-hover:scale-105 transition shrink-0">
+                  ${item.emoji}
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  ${exclusive ? `
+                    <span class="text-[10px] font-extrabold uppercase tracking-wide bg-brand-gold text-brand-ink px-2.5 py-0.5 rounded-full">
+                      ★ Exclusive
+                    </span>
+                  ` : `
+                    <span class="text-[10px] font-bold text-stone-500 bg-stone-100 px-2.5 py-0.5 rounded-full">
+                      ${item.category}
+                    </span>
+                  `}
+                  <span class="text-xs font-extrabold text-brand-ink">${formatPrice(item)}</span>
+                </div>
+              </div>
+
+              <h3 class="font-display font-extrabold text-base text-brand-ink group-hover:text-brand-red transition leading-snug">
+                ${item.name}
+              </h3>
+              ${item.englishName ? `<p class="text-[11px] font-semibold text-stone-400 mt-0.5">${item.englishName}</p>` : ''}
+
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                ${item.description}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-stone-100 space-y-2.5">
+              <div class="flex flex-wrap gap-1">${tagsHTML}</div>
+              <div>
+                ${statusBadge}
+                ${compareBadge}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', () => openDetailModal(card.dataset.productId));
+      });
+    }
+
+    function openDetailModal(productId) {
+      const item = PRODUCTS.find(p => p.id === productId);
+      if (!item) return;
+
+      const country = getCountry(state.countryCode);
+      const isAvailableHere = item.availableIn.includes(country.code);
+      const exclusive = isRegionalExclusive(item);
+
+      const statusBannerClass = isAvailableHere
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+        : 'bg-rose-50 text-rose-800 border-rose-200';
+
+      const statusText = isAvailableHere
+        ? `✓ Available in ${country.flag} ${country.name}`
+        : `✕ Not available in ${country.flag} ${country.name}`;
+
+      const highlightsHTML = (item.highlights || []).map(h =>
+        `<li class="flex items-center gap-2 text-xs text-stone-700"><span class="text-brand-red font-bold">•</span><span>${h}</span></li>`
+      ).join('');
+
+      const worldMatrixHTML = COUNTRIES.map(c => {
+        const hasIt = item.availableIn.includes(c.code);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-2xl border ${
+            hasIt ? 'bg-emerald-50/70 border-emerald-200' : 'bg-stone-50 border-stone-200/70 opacity-65'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg shrink-0">${c.flag}</span>
+              <span class="text-xs font-bold text-brand-ink truncate">${c.shortName}</span>
+            </div>
+            ${
+              hasIt
+                ? '<span class="text-[11px] font-extrabold text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-emerald-200 shrink-0">✓ Yes</span>'
+                : '<span class="text-[11px] font-semibold text-stone-400 shrink-0">No</span>'
+            }
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('detail-modal-content');
+      if (!modal || !content) return;
+
+      content.innerHTML = `
+        <div class="p-6 sm:p-7">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl ${item.accentBg || 'bg-amber-100'} flex items-center justify-center text-4xl shrink-0">
+                ${item.emoji}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-0.5 rounded-full">${item.category}</span>
+                  ${exclusive ? '<span class="text-xs font-extrabold bg-brand-gold text-brand-ink px-2.5 py-0.5 rounded-full">★ Regional Exclusive</span>' : ''}
+                </div>
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-brand-ink leading-tight">${item.name}</h3>
+                ${item.englishName ? `<p class="text-xs font-semibold text-stone-400 mt-0.5">${item.englishName}</p>` : ''}
+              </div>
+            </div>
+            <button id="close-detail-btn" type="button" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="mt-4 px-4 py-2.5 rounded-2xl border text-xs font-bold flex items-center justify-between ${statusBannerClass}">
+            <span>${statusText}</span>
+            <span class="font-extrabold text-sm">${formatPrice(item)} (${state.currency})</span>
+          </div>
+
+          <p class="text-sm text-stone-600 mt-4 leading-relaxed">${item.description}</p>
+
+          ${highlightsHTML ? `
+            <div class="mt-4 bg-stone-50 rounded-2xl p-4 border border-stone-200/70">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">Highlights</div>
+              <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2">${highlightsHTML}</ul>
+            </div>
+          ` : ''}
+
+          <div class="mt-6">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">
+              Global Availability Across All ${COUNTRIES.length} Countries (${item.availableIn.length}/${COUNTRIES.length})
+            </h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">${worldMatrixHTML}</div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.getElementById('close-detail-btn').addEventListener('click', closeDetailModal);
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openSubmitModal() {
+      const country = getCountry(state.countryCode);
+      const targetEl = document.getElementById('report-target-location');
+      const availSelect = document.getElementById('avail-item-select');
+      const checkboxesContainer = document.getElementById('new-item-countries-checkboxes');
+      const modal = document.getElementById('submit-modal');
+
+      if (targetEl) targetEl.textContent = `${country.flag} ${country.name}`;
+      if (availSelect) {
+        availSelect.innerHTML = PRODUCTS.map(p => `<option value="${p.id}">${p.emoji} ${p.name}</option>`).join('');
+      }
+      if (checkboxesContainer) {
+        checkboxesContainer.innerHTML = COUNTRIES.map(c => `
+          <label class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-semibold">
+            <input type="checkbox" name="newCountries" value="${c.code}" ${c.code === state.countryCode ? 'checked' : ''} class="rounded text-brand-red focus:ring-brand-red" />
+            <span>${c.flag} ${c.code}</span>
+          </label>
+        `).join('');
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function setCompareMode(enabled) {
+      state.compareMode = Boolean(enabled);
+      const btn = document.getElementById('toggle-compare-btn');
+      const dot = document.getElementById('compare-toggle-dot');
+      const drawer = document.getElementById('compare-drawer');
+
+      if (btn) btn.setAttribute('aria-pressed', String(state.compareMode));
+      if (drawer) drawer.classList.toggle('hidden', !state.compareMode);
+
+      if (btn && dot) {
+        if (state.compareMode) {
+          btn.classList.remove('bg-red-800/75', 'text-white');
+          btn.classList.add('bg-white', 'text-brand-ink');
+          dot.classList.remove('bg-red-300');
+          dot.classList.add('bg-emerald-500');
+        } else {
+          btn.classList.add('bg-red-800/75', 'text-white');
+          btn.classList.remove('bg-white', 'text-brand-ink');
+          dot.classList.add('bg-red-300');
+          dot.classList.remove('bg-emerald-500');
+        }
+      }
+
+      renderProductsGrid();
+    }
+
+    function renderAll() {
+      renderCountryPills();
+      renderLocationBanner();
+      renderQuickFilters();
+      renderCategoryTabs();
+      renderProductsGrid();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('country-prev-btn').addEventListener('click', () => stepCountryByOne(-1));
+      document.getElementById('country-next-btn').addEventListener('click', () => stepCountryByOne(1));
+
+      document.getElementById('currency-usd-btn').addEventListener('click', () => setCurrency('USD'));
+      document.getElementById('currency-eur-btn').addEventListener('click', () => setCurrency('EUR'));
+
+      document.getElementById('toggle-compare-btn').addEventListener('click', () => setCompareMode(!state.compareMode));
+      document.getElementById('close-compare-btn').addEventListener('click', () => setCompareMode(false));
+
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        const hasText = Boolean(state.searchQuery);
+        clearSearchBtn.classList.toggle('hidden', !hasText);
+        clearSearchBtn.classList.toggle('flex', hasText);
+        renderProductsGrid();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        clearSearchBtn.classList.remove('flex');
+        renderProductsGrid();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.quickFilter = 'all_avail';
+        state.selectedCategory = 'All Categories';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        clearSearchBtn.classList.remove('flex');
+        renderAll();
+      });
+
+      document.getElementById('detail-modal-backdrop').addEventListener('click', closeDetailModal);
+      document.getElementById('submit-modal-backdrop').addEventListener('click', closeSubmitModal);
+      document.getElementById('open-submit-modal-btn').addEventListener('click', openSubmitModal);
+      document.getElementById('close-submit-modal-btn').addEventListener('click', closeSubmitModal);
+      document.getElementById('cancel-avail-btn').addEventListener('click', closeSubmitModal);
+      document.getElementById('cancel-submit-btn').addEventListener('click', closeSubmitModal);
+
+      const tabAvail = document.getElementById('tab-country-avail');
+      const tabNew = document.getElementById('tab-new-item');
+      const availForm = document.getElementById('country-avail-form');
+      const newItemForm = document.getElementById('new-item-form');
+
+      tabAvail.addEventListener('click', () => {
+        tabAvail.className = 'pb-3 text-sm font-bold border-b-2 border-brand-red text-brand-red cursor-pointer';
+        tabNew.className = 'pb-3 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-brand-ink cursor-pointer';
+        availForm.classList.remove('hidden');
+        newItemForm.classList.add('hidden');
+      });
+
+      tabNew.addEventListener('click', () => {
+        tabNew.className = 'pb-3 text-sm font-bold border-b-2 border-brand-red text-brand-red cursor-pointer';
+        tabAvail.className = 'pb-3 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-brand-ink cursor-pointer';
+        newItemForm.classList.remove('hidden');
+        availForm.classList.add('hidden');
+      });
+
+      availForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const productId = document.getElementById('avail-item-select').value;
+        const status = document.querySelector('input[name="countryAvailStatus"]:checked').value;
+        const country = getCountry(state.countryCode);
+        const product = PRODUCTS.find(p => p.id === productId);
+
+        if (product) {
+          if (status === 'available' && !product.availableIn.includes(country.code)) {
+            product.availableIn.push(country.code);
+          } else if (status === 'not_available') {
+            product.availableIn = product.availableIn.filter(code => code !== country.code);
+          }
+          closeSubmitModal();
+          renderAll();
+          showToast(`Updated "${product.name}" for ${country.name}`);
+        }
+      });
+
+      newItemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-item-name').value.trim();
+        const emoji = document.getElementById('new-item-emoji').value.trim() || '🧀';
+        const category = document.getElementById('new-item-category').value;
+        const priceUsd = parseFloat(document.getElementById('new-item-price-usd').value) || 3.25;
+        const description = document.getElementById('new-item-desc').value.trim();
+        const isCheese = document.getElementById('new-item-cheese').checked;
+        const checkedCountries = Array.from(document.querySelectorAll('input[name="newCountries"]:checked')).map(cb => cb.value);
+
+        if (!name || !description) return;
+        if (checkedCountries.length === 0) {
+          showToast('Please select at least one country.');
+          return;
+        }
+
+        PRODUCTS.unshift({
+          id: 'custom-' + Date.now(),
+          name,
+          englishName: 'Submitted Menu Item',
+          category,
+          emoji,
+          accentBg: 'bg-brand-goldLight',
+          isCheeseSpecialty: isCheese,
+          priceUsd,
+          description,
+          highlights: ['User-submitted', 'Menu guide item'],
+          tags: isCheese ? ['Specialty', 'Regional Exclusive'] : ['Regional Exclusive'],
+          availableIn: checkedCountries
+        });
+
+        newItemForm.reset();
+        document.getElementById('new-item-emoji').value = '🧀';
+        document.getElementById('new-item-price-usd').value = '3.25';
+        document.getElementById('new-item-cheese').checked = true;
+        state.quickFilter = 'all_avail';
+        closeSubmitModal();
+        renderAll();
+        showToast(`Added "${name}" to the catalog`);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closeSubmitModal();
+        }
+      });
+
+      setCurrency('USD');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
